@@ -221,6 +221,9 @@ async def run_problem(pid: str, payload: RunIn, user: dict = Depends(require_use
     if all_passed:
         update["$set"]["solved"] = True
         update["$min"] = {"solved_at": now}
+        prev = await progress.find_one({"user_id": uid, "problem_id": pid}, {"solved": 1, "hints_revealed": 1}) or {}
+        if not prev.get("solved"):
+            update["$set"]["hints_at_solve"] = prev.get("hints_revealed", 0)
     await progress.update_one({"user_id": uid, "problem_id": pid}, update, upsert=True)
     result["all_passed"] = all_passed
     return result
@@ -262,7 +265,7 @@ async def mastery(user: dict = Depends(require_user)):
         for p in d.get("problems", []):
             pr = progs.get(p.get("id"), {})
             if pr.get("solved"):
-                status = "solved_hints" if pr.get("hints_revealed") else "solved"
+                status = "solved_hints" if pr.get("hints_at_solve", pr.get("hints_revealed")) else "solved"
             elif pr.get("attempts"):
                 status = "attempted"
             else:

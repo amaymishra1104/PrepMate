@@ -48,7 +48,9 @@ export default function MasteryHeatmap({ refreshKey }) {
             data-testid={`mastery-topic-${t.topic.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="font-semibold text-sm">{t.topic}</span>
-              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-full text-white" style={{ background: heat(t.mastery) === "#F3EDE2" ? "#BDAFA0" : heat(t.mastery) }}>
+              <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-full"
+                style={{ background: heat(t.mastery), color: t.mastery >= 55 ? "#FFFFFF" : "#241E19" }}
+                data-testid={`mastery-pct-${t.topic.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>
                 {t.mastery == null ? "—" : `${t.mastery}%`}
               </span>
             </div>

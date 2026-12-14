@@ -164,4 +164,12 @@ Return ONLY a JSON object with these keys:
     if not isinstance(data, dict) or "time_complexity" not in data:
         return None
     data["suggestions"] = [str(s) for s in data.get("suggestions") or []][:4]
+    for key in ("time_complexity", "space_complexity", "time_explanation", "space_explanation", "optimal_time", "summary"):
+        data[key] = str(data.get(key) or "")
+    try:
+        data["rating"] = min(max(int(data.get("rating")), 1), 5)
+    except (TypeError, ValueError):
+        data["rating"] = 3
+    flag = data.get("is_optimal")
+    data["is_optimal"] = flag if isinstance(flag, bool) else str(flag).strip().lower() == "true"
     return data
