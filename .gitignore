@@ -33,3 +33,5 @@ env/
 /test_reports/
 /tests/__pycache__/
 .pytest_cache/
+
+*.zip
