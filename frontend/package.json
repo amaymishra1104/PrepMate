@@ -4,6 +4,7 @@
   "private": true,
   "dependencies": {
     "@clerk/react": "6.17.0",
+    "@monaco-editor/react": "^4.7.0",
     "axios": "^1.7.9",
     "date-fns": "^4.1.0",
     "framer-motion": "^11.15.0",
@@ -25,7 +26,15 @@
     "test": "craco test"
   },
   "browserslist": {
-    "production": [">0.2%", "not dead", "not op_mini all"],
-    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
   }
 }

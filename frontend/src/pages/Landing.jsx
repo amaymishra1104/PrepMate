@@ -5,7 +5,7 @@ import { Zap, CheckCircle2, Code2, Calendar, Target, Sparkles } from "lucide-rea
 import Header from "@/components/Header";
 
 const HERO_IMG =
-  "https://images.unsplash.com/photo-1543269664-02e941c052f7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGNvbGxlZ2UlMjBzdHVkZW50JTIwbGFwdG9wfGVufDB8fHx8MTc5NzIzMTY3OHww&ixlib=rb-4.1.0&q=85";
+  "https://images.unsplash.com/photo-1543269664-02e941c052f7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGNvbGxlZ2UlMjBzdHVkZW50JTIwbGFwdG9wfGVufDB8fHx8MTc5NzIzMTY3OHww&ixlib=rb-4.1.0&q=80&w=1400";
 
 const FEATURES = [
   { icon: Target, title: "Personalized plan", text: "Built from your target role, timeline & topic strengths." },
@@ -27,12 +27,12 @@ export default function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <span className="inline-flex items-center gap-2 bg-mint/20 border-2 border-ink rounded-full px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm mb-6">
+              <span className="inline-flex items-center gap-2 bg-mint/20 border border-warm-border rounded-full px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm mb-6">
                 <Sparkles className="w-4 h-4" strokeWidth={2.5} /> 100% Free for Students
               </span>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none mb-6">
                 Crack your coding interview with a plan built{" "}
-                <span className="bg-sunshine px-2 border-2 border-ink inline-block rotate-[-1deg] rounded-lg">
+                <span className="bg-sunshine px-2 border border-warm-border inline-block rotate-[-1deg] rounded-lg">
                   just for you
                 </span>
               </h1>
@@ -63,10 +63,10 @@ export default function Landing() {
               <div className="pm-card overflow-hidden shadow-hard-xl">
                 <img src={HERO_IMG} alt="Student studying coding" className="w-full h-[340px] sm:h-[420px] object-cover" />
               </div>
-              <div className="absolute -bottom-5 -left-4 bg-coral text-white border-2 border-ink rounded-xl px-4 py-2 font-mono text-sm font-bold shadow-hard rotate-[-3deg]">
+              <div className="absolute -bottom-5 -left-4 bg-coral text-white border border-warm-border rounded-xl px-4 py-2 font-mono text-sm font-bold shadow-hard rotate-[-3deg]">
                 Day 1 → Interview Day
               </div>
-              <div className="absolute -top-4 -right-3 bg-violet2 text-white border-2 border-ink rounded-xl px-4 py-2 font-mono text-sm font-bold shadow-hard rotate-[4deg]">
+              <div className="absolute -top-4 -right-3 bg-violet2 text-white border border-warm-border rounded-xl px-4 py-2 font-mono text-sm font-bold shadow-hard rotate-[4deg]">
                 ✓ Tests passed
               </div>
             </motion.div>
@@ -84,7 +84,7 @@ export default function Landing() {
                 transition={{ delay: i * 0.08, duration: 0.4 }}
                 className="pm-card p-6"
               >
-                <span className="flex items-center justify-center w-11 h-11 bg-canvas-alt border-2 border-ink rounded-xl mb-4">
+                <span className="flex items-center justify-center w-11 h-11 bg-canvas-alt border border-warm-border rounded-xl mb-4">
                   <f.icon className="w-5 h-5" strokeWidth={2.5} />
                 </span>
                 <h3 className="font-display font-bold text-lg mb-1">{f.title}</h3>
@@ -94,7 +94,7 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <footer className="border-t-2 border-ink py-6 text-center text-sm text-ink-muted font-medium">
+      <footer className="border-t border-warm-border-strong py-6 text-center text-sm text-ink-muted font-medium">
         PrepMate — Placement Ready 2026
       </footer>
     </div>

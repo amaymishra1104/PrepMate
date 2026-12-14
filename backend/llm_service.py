@@ -77,9 +77,10 @@ Return ONLY a JSON array (no prose, no markdown fences). Each element must be an
 - "statement": clear problem statement (string)
 - "examples": array of {{"input": string, "output": string, "explanation": string}}
 - "constraints": array of strings
-- "function_name": a valid Python function name the solution defines
-- "params": array of parameter names in order
+- "function_name": a valid function name (letters, digits, underscores) usable in both Python and JavaScript
+- "params": array of parameter names in order; never use JavaScript or Python reserved words (e.g. "in", "new", "class", "function", "lambda", "from")
 - "test_cases": array of {{"input": {{paramName: value}}, "output": value}} with 4-6 cases. "input" MUST be an object keyed by the exact param names. "output" is the exact return value.
+- "hints": array of EXACTLY 3 strings that get progressively more revealing: [1] a gentle nudge toward the key insight without naming the technique, [2] the pattern and data structure to use, [3] a step-by-step outline of the algorithm in plain words (no code).
 - "reference_solution": a COMPLETE, CORRECT Python function named exactly function_name taking exactly params, returning the answer. Pure standard library only. Deterministic output (if returning a list whose order is unspecified, return it sorted).
 
 Critical rules:
@@ -117,6 +118,8 @@ async def generate_day_problems(profile: dict, day: dict, day_index: int) -> lis
         if not isinstance(p, dict):
             continue
         p.setdefault("topic", day["topic"])
+        hints = p.get("hints")
+        p["hints"] = [str(h) for h in hints][:3] if isinstance(hints, list) else []
         p["id"] = str(uuid.uuid4())
         cleaned.append(p)
     return cleaned

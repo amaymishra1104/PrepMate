@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import Onboarding from "@/pages/Onboarding";
+import ProblemWorkspace from "@/pages/ProblemWorkspace";
 import "@/App.css";
 
 function AuthScreen({ mode }) {
@@ -48,6 +49,19 @@ export default function App() {
               <>
                 <Show when="signed-in">
                   <Onboarding />
+                </Show>
+                <Show when="signed-out">
+                  <Navigate to="/sign-in" replace />
+                </Show>
+              </>
+            }
+          />
+          <Route
+            path="/problem/:id"
+            element={
+              <>
+                <Show when="signed-in">
+                  <ProblemWorkspace />
                 </Show>
                 <Show when="signed-out">
                   <Navigate to="/sign-in" replace />

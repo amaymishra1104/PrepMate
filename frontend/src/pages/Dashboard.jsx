@@ -8,15 +8,14 @@ import {
 import { makeApi, generateSheetAndWait } from "@/lib/api";
 import Header from "@/components/Header";
 import ProblemCard from "@/components/sheet/ProblemCard";
-import ProblemDrawer from "@/components/sheet/ProblemDrawer";
+import CountdownBanner from "@/components/sheet/CountdownBanner";
 
 export default function Dashboard({ profile }) {
   const { getToken } = useAuth();
   const navigate = useNavigate();
   const [sheet, setSheet] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeDay, setActiveDay] = useState(0);
-  const [selected, setSelected] = useState(null);
+  const [activeDay, setActiveDay] = useState(null);
   const [regenerating, setRegenerating] = useState(false);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(null);
@@ -45,7 +44,7 @@ export default function Dashboard({ profile }) {
       await generateSheetAndWait(api, setProgress);
       const { data } = await api.get("/sheet");
       setSheet(data.sheet);
-      setActiveDay(0);
+      setActiveDay(null);
     } catch (e) {
       setError(e?.response?.data?.detail || e?.message || "Could not generate your sheet.");
     } finally {
@@ -65,24 +64,27 @@ export default function Dashboard({ profile }) {
   const meta = sheet?.meta || {};
   const days = sheet?.days || [];
   const hasProblems = days.some((d) => d.problems.length > 0);
+  const todayIdx = Math.max(days.findIndex((d) => d.day === sheet?.today?.day), 0);
+  const dayIdx = activeDay ?? todayIdx;
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col">
-      <Header streak={0} />
+      <Header />
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-8">
+        {hasProblems && <CountdownBanner today={sheet?.today} />}
         {/* stats bar */}
         <section
           className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-8"
           data-testid="dashboard-header-stats"
         >
-          <StatCard className="md:col-span-4" color="#7A5AF8" icon={CalendarClock}
+          <StatCard className="md:col-span-4" color="#F2EFFF" icon={CalendarClock}
             label="Days until interview"
-            value={meta.days_until_interview != null ? `${meta.days_until_interview} days` : "Flexible"} />
-          <StatCard className="md:col-span-4" color="#FFD12E" icon={Target}
+            value={sheet?.today?.days_left != null ? `${Math.max(sheet.today.days_left, 0)} days` : "Flexible"} />
+          <StatCard className="md:col-span-4" color="#FEF5E7" icon={Target}
             label="Target"
             value={`${meta.target_role || profile?.target_role || ""}`}
             sub={meta.company_type || profile?.company_type} />
-          <StatCard className="md:col-span-4" color="#12B76A" icon={ListChecks}
+          <StatCard className="md:col-span-4" color="#EBF7EF" icon={ListChecks}
             label="Verified problems"
             value={`${meta.total_problems ?? 0}`}
             sub={meta.difficulty_split
@@ -135,8 +137,8 @@ export default function Dashboard({ profile }) {
                   key={d.day}
                   onClick={() => setActiveDay(i)}
                   data-testid={`day-chip-${d.day}`}
-                  className={`shrink-0 px-4 py-2.5 rounded-xl border-2 border-ink font-bold text-sm transition-all ${
-                    activeDay === i ? "bg-sunshine shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
+                  className={`shrink-0 px-4 py-2.5 rounded-xl border border-warm-border font-bold text-sm transition-all ${
+                    dayIdx === i ? "bg-sunshine-light ring-2 ring-sunshine/70 shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
                   }`}
                 >
                   <div className="font-display">Day {d.day}</div>
@@ -147,24 +149,22 @@ export default function Dashboard({ profile }) {
 
             {/* problems */}
             <motion.div
-              key={activeDay}
+              key={dayIdx}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
             >
-              {(days[activeDay]?.problems || []).map((p, i) => (
-                <ProblemCard key={p.id} problem={p} index={i} onOpen={setSelected} />
+              {(days[dayIdx]?.problems || []).map((p, i) => (
+                <ProblemCard key={p.id} problem={p} index={i} onOpen={() => navigate(`/problem/${p.id}`)} />
               ))}
             </motion.div>
-            {(days[activeDay]?.problems || []).length === 0 && (
+            {(days[dayIdx]?.problems || []).length === 0 && (
               <p className="text-sm text-ink-muted">No verified problems for this day — try regenerating.</p>
             )}
           </>
         )}
       </main>
-
-      {selected && <ProblemDrawer problem={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }
@@ -173,7 +173,7 @@ function StatCard({ className = "", color, icon: Icon, label, value, sub }) {
   return (
     <div className={`pm-card p-5 ${className}`}>
       <div className="flex items-center gap-3">
-        <span className="flex items-center justify-center w-11 h-11 border-2 border-ink rounded-xl shadow-hard-sm shrink-0" style={{ background: color }}>
+        <span className="flex items-center justify-center w-11 h-11 border border-warm-border rounded-xl shadow-hard-sm shrink-0" style={{ background: color }}>
           <Icon className="w-5 h-5 text-ink" strokeWidth={2.5} />
         </span>
         <div className="min-w-0">

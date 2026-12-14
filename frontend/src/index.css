@@ -17,38 +17,36 @@ body {
 }
 
 body {
-  background-color: #faf8f5;
-  color: #121316;
-  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+  background-color: #fbf8f3;
+  color: #241e19;
+  font-family: "Plus Jakarta Sans", sans-serif;
   -webkit-font-smoothing: antialiased;
-  /* subtle grain texture */
-  background-image: radial-gradient(#12131608 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(#d9723608 1.2px, transparent 1.2px);
+  background-size: 26px 26px;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+  font-family: "Lexend", "Plus Jakarta Sans", sans-serif;
 }
 
 ::selection {
-  background: #ffd12e;
-  color: #121316;
+  background: #fbe2c8;
+  color: #241e19;
 }
 
-/* custom scrollbar */
 ::-webkit-scrollbar {
   height: 10px;
   width: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #121316;
+  background: #dacfbf;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-track {
-  background: #f3efea;
+  background: #f3ede2;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -68,30 +66,32 @@ h4 {
   }
 }
 
-/* Reusable brutalist primitives */
 .pm-card {
   background: #fff;
-  border: 2px solid #121316;
-  border-radius: 1rem;
-  box-shadow: 4px 4px 0px #121316;
+  border: 1px solid #eae2d5;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 20px -2px rgba(45, 34, 24, 0.06), 0 1px 4px 0 rgba(45, 34, 24, 0.03);
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.2s ease;
 }
 
 .pm-btn-primary {
-  background: #ffd12e;
-  color: #121316;
-  font-weight: 700;
-  border: 2px solid #121316;
-  border-radius: 0.75rem;
-  box-shadow: 3px 3px 0px #121316;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+  background-color: #d97236;
+  color: #fff;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 0.875rem;
+  box-shadow: 0 2px 8px -1px rgba(217, 114, 54, 0.35);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .pm-btn-primary:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #121316;
+  background-color: #c25f24;
+  box-shadow: 0 4px 14px -1px rgba(217, 114, 54, 0.45);
+  transform: translateY(-1px);
 }
 .pm-btn-primary:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #121316;
+  transform: translateY(0);
+  box-shadow: 0 1px 4px 0 rgba(217, 114, 54, 0.25);
 }
 .pm-btn-primary:disabled {
   opacity: 0.5;
@@ -99,34 +99,39 @@ h4 {
 }
 
 .pm-btn-secondary {
-  background: #fff;
-  color: #121316;
-  font-weight: 700;
-  border: 2px solid #121316;
-  border-radius: 0.75rem;
-  box-shadow: 2px 2px 0px #121316;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+  background-color: #fff;
+  color: #241e19;
+  font-weight: 600;
+  border: 1px solid #e2d9cc;
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px 0 rgba(45, 34, 24, 0.04);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 .pm-btn-secondary:hover:not(:disabled) {
-  box-shadow: 4px 4px 0px #121316;
-  background: #f8f8f8;
+  background-color: #f8f4ec;
+  border-color: #dacfbf;
+  box-shadow: 0 3px 10px -1px rgba(45, 34, 24, 0.08);
+  transform: translateY(-1px);
 }
-.pm-btn-secondary:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #121316;
+.pm-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .pm-input {
   width: 100%;
   background: #fff;
-  border: 2px solid #121316;
-  border-radius: 0.75rem;
+  border: 1px solid #e2d9cc;
+  border-radius: 0.875rem;
   padding: 0.75rem 1rem;
+  color: #241e19;
   font-weight: 500;
-  box-shadow: 2px 2px 0px #121316;
+  box-shadow: inset 0 1px 2px rgba(45, 34, 24, 0.04);
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .pm-input:focus {
-  box-shadow: 2px 2px 0px #7a5af8;
-  border-color: #7a5af8;
+  border-color: #d97236;
+  box-shadow: 0 0 0 3px rgba(217, 114, 54, 0.18);
 }

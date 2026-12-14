@@ -1,9 +1,9 @@
-import { ShieldCheck, Clock, Tag } from "lucide-react";
+import { ShieldCheck, Clock, Tag, CheckCircle2 } from "lucide-react";
 
 const DIFF = {
-  Easy: { bg: "#D1FADF", text: "#027A48" },
-  Medium: { bg: "#FEF0C7", text: "#B54708" },
-  Hard: { bg: "#FEE4E2", text: "#B42318" },
+  Easy: { bg: "#EBF7EF", text: "#2E8A57" },
+  Medium: { bg: "#FEF0C7", text: "#A8620F" },
+  Hard: { bg: "#FDF0ED", text: "#B5432D" },
 };
 
 export default function ProblemCard({ problem, index, onOpen }) {
@@ -11,7 +11,7 @@ export default function ProblemCard({ problem, index, onOpen }) {
   return (
     <button
       onClick={() => onOpen(problem)}
-      data-testid="problem-card"
+      data-testid={`problem-card-${problem.id}`}
       className="pm-card p-5 text-left w-full hover:-translate-y-1 hover:shadow-hard-lg transition-all duration-150 flex flex-col"
     >
       <div className="flex items-start justify-between gap-3 mb-3">
@@ -20,7 +20,7 @@ export default function ProblemCard({ problem, index, onOpen }) {
           {problem.title}
         </h3>
         <span
-          className="shrink-0 font-mono text-[11px] font-bold px-2.5 py-1 rounded-full border-2 border-ink"
+          className="shrink-0 font-mono text-[11px] font-bold px-2.5 py-1 rounded-full border border-warm-border"
           style={{ background: d.bg, color: d.text }}
         >
           {problem.difficulty}
@@ -32,15 +32,19 @@ export default function ProblemCard({ problem, index, onOpen }) {
       </p>
 
       <div className="flex flex-wrap items-center gap-2 mt-auto">
-        <span className="inline-flex items-center gap-1 bg-canvas-alt border-2 border-ink rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold">
+        <span className="inline-flex items-center gap-1 bg-canvas-alt border border-warm-border rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold">
           <Tag className="w-3 h-3" strokeWidth={2.5} /> {problem.pattern}
         </span>
-        <span className="inline-flex items-center gap-1 bg-white border-2 border-ink rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold">
+        <span className="inline-flex items-center gap-1 bg-white border border-warm-border rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold">
           <Clock className="w-3 h-3" strokeWidth={2.5} /> {problem.estimated_minutes}m
         </span>
       </div>
 
-      {problem.verified && (
+      {problem.solved ? (
+        <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-mint" data-testid="problem-solved-badge">
+          <CheckCircle2 className="w-4 h-4" strokeWidth={2.5} /> Solved
+        </div>
+      ) : problem.verified && (
         <div
           className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-mint"
           data-testid="problem-verified-badge"

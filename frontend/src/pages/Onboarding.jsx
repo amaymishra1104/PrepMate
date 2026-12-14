@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -33,7 +33,7 @@ const TOPICS = [
   "Binary Search", "Linked Lists", "Trees & BST", "Graphs", "Dynamic Programming",
 ];
 const STRENGTH_LABEL = { 1: "Needs Foundation", 2: "Needs Foundation", 3: "Solid", 4: "Interview Ready", 5: "Interview Ready" };
-const STRENGTH_COLOR = { 1: "#FF5E4D", 2: "#FFA066", 3: "#FFD12E", 4: "#2E90FA", 5: "#12B76A" };
+const STRENGTH_COLOR = { 1: "#F6D3C9", 2: "#F9DFC6", 3: "#FBE7B8", 4: "#D6E6F7", 5: "#CDEBD8" };
 
 const LOADING_PHRASES = [
   "Curating greedy algorithms...",
@@ -65,6 +65,20 @@ export default function Onboarding() {
   const [strengths, setStrengths] = useState(
     Object.fromEntries(TOPICS.map((t) => [t, 3]))
   );
+  const [isEdit, setIsEdit] = useState(false);
+
+  useEffect(() => {
+    makeApi(getToken).get("/me/profile").then(({ data }) => {
+      const p = data.profile;
+      if (!p) return;
+      setIsEdit(true);
+      setRole(p.target_role || "");
+      setCompany(p.company_type || "");
+      setInterviewDate(p.interview_date || "");
+      setHours(p.daily_hours || 2);
+      setStrengths((s) => ({ ...s, ...(p.topic_strengths || {}) }));
+    }).catch(() => {});
+  }, [getToken]);
 
   const canNext =
     (step === 1 && role && company) ||
@@ -104,7 +118,7 @@ export default function Onboarding() {
         <Header />
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="pm-card p-10 max-w-md w-full text-center shadow-hard-xl" data-testid="generating-panel">
-            <span className="inline-flex items-center justify-center w-16 h-16 bg-sunshine border-2 border-ink rounded-2xl shadow-hard mb-6">
+            <span className="inline-flex items-center justify-center w-16 h-16 bg-sunshine border border-warm-border rounded-2xl shadow-hard mb-6">
               <Loader2 className="w-8 h-8 animate-spin" strokeWidth={2.5} />
             </span>
             <h2 className="font-display text-2xl font-extrabold mb-3">Building your prep plan</h2>
@@ -142,7 +156,7 @@ export default function Onboarding() {
             </span>
             <span className="font-mono text-xs font-bold text-ink-muted">{Math.round((step / 4) * 100)}%</span>
           </div>
-          <div className="h-3 bg-white border-2 border-ink rounded-full overflow-hidden" data-testid="onboarding-step-indicator">
+          <div className="h-3 bg-white border border-warm-border rounded-full overflow-hidden" data-testid="onboarding-step-indicator">
             <motion.div
               className="h-full bg-violet2"
               initial={false}
@@ -177,8 +191,8 @@ export default function Onboarding() {
                       key={c.name}
                       onClick={() => setCompany(c.name)}
                       data-testid={`company-${c.name}`}
-                      className={`text-left p-4 rounded-xl border-2 border-ink transition-all ${
-                        company === c.name ? "bg-sunshine shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
+                      className={`text-left p-4 rounded-xl border border-warm-border transition-all ${
+                        company === c.name ? "bg-sunshine-light ring-2 ring-sunshine/70 shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
                       }`}
                     >
                       <div className="flex items-center gap-2 font-bold">
@@ -221,7 +235,7 @@ export default function Onboarding() {
                       key={h.v}
                       onClick={() => setHours(h.v)}
                       data-testid={`hours-${h.v}`}
-                      className={`p-4 rounded-xl border-2 border-ink text-center transition-all ${
+                      className={`p-4 rounded-xl border border-warm-border text-center transition-all ${
                         hours === h.v ? "bg-mint text-white shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
                       }`}
                     >
@@ -245,8 +259,8 @@ export default function Onboarding() {
                       <div className="flex items-center justify-between mb-3">
                         <span className="font-bold text-sm">{t}</span>
                         <span
-                          className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full border-2 border-ink"
-                          style={{ background: STRENGTH_COLOR[strengths[t]], color: "#121316" }}
+                          className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full border border-warm-border"
+                          style={{ background: STRENGTH_COLOR[strengths[t]], color: "#241E19" }}
                         >
                           {STRENGTH_LABEL[strengths[t]]}
                         </span>
@@ -295,7 +309,7 @@ export default function Onboarding() {
                   className="pm-btn-primary w-full py-4 text-lg flex items-center justify-center gap-2"
                   data-testid="onboarding-generate-sheet-btn"
                 >
-                  <Sparkles className="w-5 h-5" strokeWidth={2.5} /> Generate My Custom Prep Plan
+                  <Sparkles className="w-5 h-5" strokeWidth={2.5} /> {isEdit ? "Save Goals & Rebuild My Plan" : "Generate My Custom Prep Plan"}
                 </button>
               </Step>
             )}
@@ -332,7 +346,7 @@ function Step({ icon: Icon, title, children }) {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <span className="flex items-center justify-center w-11 h-11 bg-violet2 text-white border-2 border-ink rounded-xl shadow-hard-sm">
+        <span className="flex items-center justify-center w-11 h-11 bg-violet2 text-white border border-warm-border rounded-xl shadow-hard-sm">
           <Icon className="w-5 h-5" strokeWidth={2.5} />
         </span>
         <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">{title}</h2>
@@ -351,8 +365,8 @@ function Chip({ active, onClick, children, testid }) {
     <button
       onClick={onClick}
       data-testid={testid}
-      className={`px-4 py-2 rounded-full border-2 border-ink font-bold text-sm transition-all ${
-        active ? "bg-sunshine shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
+      className={`px-4 py-2 rounded-full border border-warm-border font-bold text-sm transition-all ${
+        active ? "bg-sunshine-light ring-2 ring-sunshine/70 shadow-hard" : "bg-white shadow-hard-sm hover:shadow-hard"
       }`}
     >
       {children}

@@ -5,20 +5,20 @@ import { Zap, Flame } from "lucide-react";
 export default function Header({ streak = null }) {
   const navigate = useNavigate();
   return (
-    <header className="sticky top-0 z-50 bg-canvas/90 backdrop-blur-md border-b-2 border-ink px-4 sm:px-8 py-3.5">
+    <header className="sticky top-0 z-50 bg-canvas/90 backdrop-blur-md border-b border-warm-border-strong px-4 sm:px-8 py-3.5">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <button
           onClick={() => navigate("/")}
           className="flex items-center gap-2 group"
           data-testid="header-logo"
         >
-          <span className="flex items-center justify-center w-9 h-9 bg-sunshine border-2 border-ink rounded-xl shadow-hard-sm group-hover:rotate-6 transition-transform">
+          <span className="flex items-center justify-center w-9 h-9 bg-sunshine border border-warm-border rounded-xl shadow-hard-sm group-hover:rotate-6 transition-transform">
             <Zap className="w-5 h-5 text-ink" strokeWidth={2.5} />
           </span>
           <span className="font-display font-extrabold text-xl tracking-tight">
             PrepMate
           </span>
-          <span className="hidden sm:inline-block text-[10px] font-mono font-bold uppercase tracking-widest bg-violet2 text-white px-2 py-0.5 rounded-full border-2 border-ink">
+          <span className="hidden sm:inline-block text-[10px] font-mono font-bold uppercase tracking-widest bg-violet2 text-white px-2 py-0.5 rounded-full border border-warm-border">
             Student
           </span>
         </button>
@@ -26,7 +26,7 @@ export default function Header({ streak = null }) {
         <div className="flex items-center gap-3">
           {streak !== null && (
             <span
-              className="hidden sm:inline-flex items-center gap-1.5 bg-sunshine border-2 border-ink rounded-full px-3 py-1 font-mono text-xs font-bold shadow-hard-sm"
+              className="hidden sm:inline-flex items-center gap-1.5 bg-sunshine border border-warm-border rounded-full px-3 py-1 font-mono text-xs font-bold shadow-hard-sm"
               data-testid="header-streak-badge"
             >
               <Flame className="w-4 h-4 text-coral" strokeWidth={2.5} />
@@ -45,7 +45,7 @@ export default function Header({ streak = null }) {
           </Show>
           <Show when="signed-in">
             <div
-              className="border-2 border-ink rounded-full p-0.5 shadow-hard-sm bg-white"
+              className="border border-warm-border rounded-full p-0.5 shadow-hard-sm bg-white"
               data-testid="header-user-button"
             >
               <UserButton afterSignOutUrl="/" />

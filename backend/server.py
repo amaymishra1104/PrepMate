@@ -6,11 +6,14 @@ from datetime import datetime, timezone, date, timedelta
 from fastapi import FastAPI, APIRouter, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from typing import Literal
 from pymongo.errors import DuplicateKeyError
 
 from db import profiles, sheets
+from runner import run_tests
 
 sheet_jobs = sheets.database["sheet_jobs"]
+progress = sheets.database["progress"]
 from llm_service import plan_days, generate_day_problems, BASE_TOPICS
 from validator import validate_problem
 
@@ -47,7 +50,7 @@ def _days_until(interview_date: str | None) -> int:
     return max(3, delta)
 
 
-def _public_problem(p: dict) -> dict:
+def _public_problem(p: dict, solved_ids: set | None = None) -> dict:
     return {
         "id": p.get("id"),
         "title": p.get("title"),
@@ -63,10 +66,12 @@ def _public_problem(p: dict) -> dict:
         "params": p.get("params", []),
         "verified": p.get("verified", False),
         "num_test_cases": len(p.get("test_cases", []) or []),
+        "hints_total": len(p.get("hints") or []),
+        "solved": p.get("id") in (solved_ids or set()),
     }
 
 
-def _public_sheet(sheet: dict) -> dict:
+def _public_sheet(sheet: dict, solved_ids: set | None = None) -> dict:
     return {
         "generated_at": sheet.get("generated_at"),
         "meta": sheet.get("meta", {}),
@@ -74,11 +79,50 @@ def _public_sheet(sheet: dict) -> dict:
             {
                 "day": d["day"],
                 "topic": d["topic"],
-                "problems": [_public_problem(p) for p in d.get("problems", [])],
+                "problems": [_public_problem(p, solved_ids) for p in d.get("problems", [])],
             }
             for d in sheet.get("days", [])
         ],
     }
+
+
+def _today_summary(sheet: dict, profile: dict | None, solved_ids: set) -> dict | None:
+    days = sheet.get("days") or []
+    if not days:
+        return None
+    start = date.fromisoformat(sheet["generated_at"][:10])
+    idx = min(max((date.today() - start).days, 0), len(days) - 1)
+    day = days[idx]
+    probs = day.get("problems", [])
+    days_left = None
+    if profile and profile.get("interview_date"):
+        try:
+            days_left = (date.fromisoformat(profile["interview_date"][:10]) - date.today()).days
+        except ValueError:
+            days_left = None
+    return {
+        "day": day["day"],
+        "topic": day["topic"],
+        "total": len(probs),
+        "solved": sum(1 for p in probs if p.get("id") in solved_ids),
+        "minutes": sum(int(p.get("estimated_minutes") or 0) for p in probs),
+        "daily_hours": (profile or {}).get("daily_hours"),
+        "days_left": days_left,
+    }
+
+
+async def _solved_ids(user_id: str) -> set:
+    return {d["problem_id"] async for d in progress.find({"user_id": user_id, "solved": True}, {"problem_id": 1})}
+
+
+async def _find_problem(user_id: str, pid: str) -> tuple[dict, dict]:
+    sheet = await sheets.find_one({"user_id": user_id, "days.problems.id": pid}, {"_id": 0, "days": 1})
+    if sheet:
+        for d in sheet["days"]:
+            for p in d.get("problems", []):
+                if p.get("id") == pid:
+                    return p, d
+    raise HTTPException(status_code=404, detail="Problem not found")
 
 
 # ---------- routes ----------
@@ -115,10 +159,71 @@ async def save_profile(payload: ProfileIn, user: dict = Depends(require_user)):
 
 @api_router.get("/sheet")
 async def get_sheet(user: dict = Depends(require_user)):
-    sheet = await sheets.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    uid = user["user_id"]
+    sheet = await sheets.find_one({"user_id": uid}, {"_id": 0})
     if not sheet:
         return {"sheet": None}
-    return {"sheet": _public_sheet(sheet)}
+    solved = await _solved_ids(uid)
+    profile = await profiles.find_one({"user_id": uid}, {"_id": 0})
+    public = _public_sheet(sheet, solved)
+    public["today"] = _today_summary(sheet, profile, solved)
+    return {"sheet": public}
+
+
+@api_router.get("/problems/{pid}")
+async def get_problem(pid: str, user: dict = Depends(require_user)):
+    uid = user["user_id"]
+    p, d = await _find_problem(uid, pid)
+    prog = await progress.find_one({"user_id": uid, "problem_id": pid}, {"_id": 0}) or {}
+    hints = p.get("hints") or []
+    problem = _public_problem(p, {pid} if prog.get("solved") else set())
+    problem["day"] = d["day"]
+    return {
+        "problem": problem,
+        "hints": hints[: prog.get("hints_revealed", 0)],
+        "progress": {"attempts": prog.get("attempts", 0), "code": prog.get("code", {}), "language": prog.get("language")},
+    }
+
+
+@api_router.post("/problems/{pid}/hints/reveal")
+async def reveal_hint(pid: str, user: dict = Depends(require_user)):
+    uid = user["user_id"]
+    p, _ = await _find_problem(uid, pid)
+    hints = p.get("hints") or []
+    if not hints:
+        raise HTTPException(status_code=404, detail="This problem has no hints yet. Regenerate your sheet to get hints.")
+    key = {"user_id": uid, "problem_id": pid}
+    await progress.update_one(key, {"$inc": {"hints_revealed": 1}}, upsert=True)
+    await progress.update_one(key, {"$min": {"hints_revealed": len(hints)}})
+    prog = await progress.find_one(key, {"_id": 0, "hints_revealed": 1})
+    return {"hints": hints[: prog["hints_revealed"]], "hints_total": len(hints)}
+
+
+class RunIn(BaseModel):
+    language: Literal["python", "javascript"]
+    code: str = Field(min_length=1, max_length=20000)
+
+
+@api_router.post("/problems/{pid}/run")
+async def run_problem(pid: str, payload: RunIn, user: dict = Depends(require_user)):
+    uid = user["user_id"]
+    p, _ = await _find_problem(uid, pid)
+    result = await asyncio.to_thread(
+        run_tests, payload.language, payload.code, p.get("function_name") or "",
+        p.get("params") or [], p.get("test_cases") or [],
+    )
+    all_passed = result["total"] > 0 and result["passed"] == result["total"]
+    now = datetime.now(timezone.utc).isoformat()
+    update = {
+        "$inc": {"attempts": 1},
+        "$set": {f"code.{payload.language}": payload.code, "language": payload.language, "last_run_at": now},
+    }
+    if all_passed:
+        update["$set"]["solved"] = True
+        update["$min"] = {"solved_at": now}
+    await progress.update_one({"user_id": uid, "problem_id": pid}, update, upsert=True)
+    result["all_passed"] = all_passed
+    return result
 
 
 STALE_JOB = timedelta(minutes=15)
@@ -223,6 +328,7 @@ async def _save_sheet(user_id: str, profile: dict, days_available: int, built: l
 @app.on_event("startup")
 async def _indexes():
     await sheet_jobs.create_index("user_id", unique=True)
+    await progress.create_index([("user_id", 1), ("problem_id", 1)], unique=True)
 
 
 app.include_router(api_router)
