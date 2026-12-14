@@ -124,7 +124,7 @@ def test_get_problem(ctx):
     assert d["problem"]["id"] == p["id"] and d["problem"]["hints_total"] == 3
     assert d["problem"]["solved"] is False and d["problem"]["day"] == 1
     assert d["hints"] == []
-    assert d["progress"] == {"attempts": 0, "code": {}, "language": None}
+    assert d["progress"] == {"attempts": 0, "code": {}, "language": None, "last_review": None}
     assert "reference_solution" not in d["problem"]
 
 
