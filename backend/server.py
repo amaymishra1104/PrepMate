@@ -1,12 +1,16 @@
 """PrepMate API: auth-protected onboarding + LLM sheet generation with validation."""
+import asyncio
 import logging
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 
 from fastapi import FastAPI, APIRouter, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from pymongo.errors import DuplicateKeyError
 
 from db import profiles, sheets
+
+sheet_jobs = sheets.database["sheet_jobs"]
 from llm_service import plan_days, generate_day_problems, BASE_TOPICS
 from validator import validate_problem
 
@@ -117,35 +121,84 @@ async def get_sheet(user: dict = Depends(require_user)):
     return {"sheet": _public_sheet(sheet)}
 
 
-@api_router.post("/sheet/generate")
+STALE_JOB = timedelta(minutes=15)
+_day_limit = asyncio.Semaphore(4)
+
+
+async def _build_day(profile: dict, day: dict, idx: int, user_id: str) -> dict:
+    async with _day_limit:
+        try:
+            raw = await generate_day_problems(profile, day, idx)
+        except Exception:
+            logger.exception("Day %s generation failed", day["day"])
+            raw = []
+    kept, discarded = [], 0
+    for p in raw:
+        if await asyncio.to_thread(validate_problem, p):
+            p["verified"] = True
+            kept.append(p)
+        else:
+            discarded += 1
+    await sheet_jobs.update_one({"user_id": user_id}, {"$inc": {"days_done": 1}})
+    return {"day": day["day"], "topic": day["topic"], "problems": kept, "discarded": discarded}
+
+
+async def _run_generation(user_id: str, profile: dict):
+    try:
+        days_available = _days_until(profile.get("interview_date"))
+        plan = plan_days(profile, days_available)
+        await sheet_jobs.update_one({"user_id": user_id}, {"$set": {"days_total": len(plan)}})
+        built = await asyncio.gather(*[_build_day(profile, d, i, user_id) for i, d in enumerate(plan)])
+        await _save_sheet(user_id, profile, days_available, built)
+        await sheet_jobs.update_one({"user_id": user_id}, {"$set": {"status": "done"}})
+    except Exception:
+        logger.exception("Sheet generation failed")
+        await sheet_jobs.update_one(
+            {"user_id": user_id},
+            {"$set": {"status": "failed", "error": "Sheet generation failed. Please try again."}},
+        )
+
+
+@api_router.post("/sheet/generate", status_code=202)
 async def generate_sheet(user: dict = Depends(require_user)):
-    profile = await profiles.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    uid = user["user_id"]
+    profile = await profiles.find_one({"user_id": uid}, {"_id": 0})
     if not profile:
         raise HTTPException(status_code=400, detail="Complete onboarding first")
 
-    days_available = _days_until(profile.get("interview_date"))
-    plan = plan_days(profile, days_available)
+    now = datetime.now(timezone.utc)
+    stale_before = (now - STALE_JOB).isoformat()
+    try:
+        await sheet_jobs.update_one(
+            {"user_id": uid, "$or": [{"status": {"$ne": "running"}}, {"started_at": {"$lt": stale_before}}]},
+            {"$set": {"status": "running", "started_at": now.isoformat(), "days_done": 0,
+                      "days_total": 0, "error": None}},
+            upsert=True,
+        )
+    except DuplicateKeyError:
+        raise HTTPException(status_code=409, detail="Your sheet is already being generated")
 
-    result_days = []
+    asyncio.create_task(_run_generation(uid, profile))
+    return {"status": "running"}
+
+
+@api_router.get("/sheet/status")
+async def sheet_status(user: dict = Depends(require_user)):
+    job = await sheet_jobs.find_one({"user_id": user["user_id"]}, {"_id": 0, "user_id": 0})
+    return {"job": job}
+
+
+async def _save_sheet(user_id: str, profile: dict, days_available: int, built: list[dict]):
     totals = {"Easy": 0, "Medium": 0, "Hard": 0}
-    verified_count = 0
-    discarded = 0
-
-    for idx, day in enumerate(plan):
-        raw = await generate_day_problems(profile, day, idx)
-        kept = []
-        for p in raw:
-            ok = validate_problem(p)
-            if not ok:
-                discarded += 1
-                continue
-            p["verified"] = True
+    result_days, verified_count, discarded = [], 0, 0
+    for d in built:
+        discarded += d.pop("discarded")
+        for p in d["problems"]:
             diff = p.get("difficulty", "Medium")
             if diff in totals:
                 totals[diff] += 1
             verified_count += 1
-            kept.append(p)
-        result_days.append({"day": day["day"], "topic": day["topic"], "problems": kept})
+        result_days.append(d)
 
     now = datetime.now(timezone.utc).isoformat()
     meta = {
@@ -159,15 +212,17 @@ async def generate_sheet(user: dict = Depends(require_user)):
         "num_days": len(result_days),
     }
     sheet_doc = {
-        "user_id": user["user_id"],
+        "user_id": user_id,
         "generated_at": now,
         "meta": meta,
         "days": result_days,
     }
-    await sheets.update_one(
-        {"user_id": user["user_id"]}, {"$set": sheet_doc}, upsert=True
-    )
-    return {"sheet": _public_sheet(sheet_doc)}
+    await sheets.update_one({"user_id": user_id}, {"$set": sheet_doc}, upsert=True)
+
+
+@app.on_event("startup")
+async def _indexes():
+    await sheet_jobs.create_index("user_id", unique=True)
 
 
 app.include_router(api_router)

@@ -64,7 +64,7 @@ export default function ProblemDrawer({ problem, onClose }) {
               </span>
             </div>
             {problem.verified && (
-              <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-mint">
+              <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-mint" data-testid="problem-drawer-verified-badge">
                 <ShieldCheck className="w-4 h-4" strokeWidth={2.5} />
                 Verified with reference solution · {problem.num_test_cases} test cases passed
               </div>

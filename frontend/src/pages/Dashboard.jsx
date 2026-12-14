@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import {
   Loader2, CalendarClock, Target, RefreshCw, ListChecks, Sparkles, AlertCircle,
 } from "lucide-react";
-import { makeApi } from "@/lib/api";
+import { makeApi, generateSheetAndWait } from "@/lib/api";
 import Header from "@/components/Header";
 import ProblemCard from "@/components/sheet/ProblemCard";
 import ProblemDrawer from "@/components/sheet/ProblemDrawer";
@@ -19,6 +19,7 @@ export default function Dashboard({ profile }) {
   const [selected, setSelected] = useState(null);
   const [regenerating, setRegenerating] = useState(false);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState(null);
 
   const load = async () => {
     try {
@@ -41,13 +42,15 @@ export default function Dashboard({ profile }) {
     setError("");
     try {
       const api = makeApi(getToken);
-      const { data } = await api.post("/sheet/generate");
+      await generateSheetAndWait(api, setProgress);
+      const { data } = await api.get("/sheet");
       setSheet(data.sheet);
       setActiveDay(0);
     } catch (e) {
-      setError(e?.response?.data?.detail || "Could not generate your sheet.");
+      setError(e?.response?.data?.detail || e?.message || "Could not generate your sheet.");
     } finally {
       setRegenerating(false);
+      setProgress(null);
     }
   };
 
@@ -100,7 +103,9 @@ export default function Dashboard({ profile }) {
             </button>
             <button onClick={regenerate} disabled={regenerating} className="pm-btn-primary px-4 py-2.5 text-sm flex items-center gap-2" data-testid="regenerate-sheet-btn">
               {regenerating ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} /> : <RefreshCw className="w-4 h-4" strokeWidth={2.5} />}
-              {regenerating ? "Generating…" : "Regenerate"}
+              {regenerating
+                ? progress?.days_total ? `Generating ${progress.days_done || 0}/${progress.days_total}…` : "Generating…"
+                : "Regenerate"}
             </button>
           </div>
         </div>

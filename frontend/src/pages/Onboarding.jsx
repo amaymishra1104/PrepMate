@@ -6,7 +6,7 @@ import {
   Target, Building2, CalendarDays, Clock, Gauge, Sparkles,
   ArrowRight, ArrowLeft, Check, Loader2,
 } from "lucide-react";
-import { makeApi } from "@/lib/api";
+import { makeApi, generateSheetAndWait } from "@/lib/api";
 import Header from "@/components/Header";
 
 const ROLES = ["SDE 1 / Junior SWE", "SWE Intern", "Frontend Engineer", "Backend Engineer", "Full-Stack Engineer"];
@@ -57,8 +57,7 @@ export default function Onboarding() {
   const [generating, setGenerating] = useState(false);
   const [phrase, setPhrase] = useState(0);
   const [error, setError] = useState("");
-
-  const [role, setRole] = useState("");
+  const [progress, setProgress] = useState(null);
   const [company, setCompany] = useState("");
   const [interviewDate, setInterviewDate] = useState("");
   const [hours, setHours] = useState(2);
@@ -88,10 +87,10 @@ export default function Onboarding() {
         daily_hours: hours,
         topic_strengths: strengths,
       });
-      await api.post("/sheet/generate");
+      await generateSheetAndWait(api, setProgress);
       navigate("/", { replace: true });
     } catch (e) {
-      setError(e?.response?.data?.detail || "Something went wrong generating your sheet. Please try again.");
+      setError(e?.response?.data?.detail || e?.message || "Something went wrong generating your sheet. Please try again.");
       setGenerating(false);
     } finally {
       clearInterval(interval);
@@ -119,7 +118,11 @@ export default function Onboarding() {
                 {LOADING_PHRASES[phrase]}
               </motion.p>
             </AnimatePresence>
-            <p className="text-xs text-ink-subtle mt-6">This can take up to a minute — we verify every problem.</p>
+            <p className="text-xs text-ink-subtle mt-6" data-testid="generating-progress">
+              {progress?.days_total
+                ? `${progress.days_done || 0} of ${progress.days_total} days ready — this can take a few minutes.`
+                : "This can take a few minutes — we verify every problem."}
+            </p>
           </div>
         </div>
       </div>

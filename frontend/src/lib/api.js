@@ -13,3 +13,20 @@ export function makeApi(getToken) {
   });
   return instance;
 }
+
+// Starts sheet generation and polls until it finishes.
+export async function generateSheetAndWait(api, onProgress) {
+  try {
+    await api.post("/sheet/generate");
+  } catch (e) {
+    if (e?.response?.status !== 409) throw e;
+  }
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const { data } = await api.get("/sheet/status");
+    const job = data.job || {};
+    onProgress?.(job);
+    if (job.status === "done") return;
+    if (job.status === "failed") throw new Error(job.error || "Sheet generation failed.");
+  }
+}
