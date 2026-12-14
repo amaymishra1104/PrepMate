@@ -1,0 +1,296 @@
+{
+  "project_name": "PrepMate",
+  "app_type": "saas_app",
+  "archetype": "Neo-Brutalist Playful Student (Bright, Friendly, Bold)",
+  "emotional_tone": "High-energy, encouraging, gamified, stress-free academic confidence with punchy bold accents and tangible physical card depth",
+  "theme_preference": "light_primary_with_high_contrast_accents",
+  "file_format": ".js and .jsx components only (not .tsx)",
+  
+  "typography": {
+    "headline_font": "Cabinet Grotesk, Plus Jakarta Sans, Outfit, sans-serif",
+    "body_font": "Plus Jakarta Sans, DM Sans, sans-serif",
+    "code_and_stats_font": "JetBrains Mono, Fira Code, monospace",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight",
+      "h4": "text-lg sm:text-xl font-bold",
+      "body": "text-base leading-relaxed text-slate-800",
+      "caption": "text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500",
+      "stat_number": "font-mono text-2xl sm:text-3xl font-black tracking-tight"
+    },
+    "rules": "DO NOT use Inter or Roboto for headings. Keep letter-spacing tight on headings (tracking-tight) and wide for overlines/chips (tracking-widest)."
+  },
+
+  "colors": {
+    "background_canvas": "#FAF8F5",
+    "background_canvas_alt": "#F3EFEA",
+    "surface_card": "#FFFFFF",
+    "surface_card_muted": "#FFFDF9",
+    "ink_black": "#121316",
+    "ink_muted": "#525866",
+    "ink_subtle": "#868C98",
+    "hard_border": "#121316",
+    
+    "accents": {
+      "sunshine_yellow": "#FFD12E",
+      "electric_coral": "#FF5E4D",
+      "vibrant_violet": "#7A5AF8",
+      "mint_green": "#12B76A",
+      "sky_cyan": "#2E90FA",
+      "bubblegum_pink": "#F670C7",
+      "warm_peach": "#FFA066"
+    },
+
+    "difficulty_badges": {
+      "Easy": {
+        "bg": "#D1FADF",
+        "text": "#027A48",
+        "border": "#121316"
+      },
+      "Medium": {
+        "bg": "#FEF0C7",
+        "text": "#B54708",
+        "border": "#121316"
+      },
+      "Hard": {
+        "bg": "#FEE4E2",
+        "text": "#B42318",
+        "border": "#121316"
+      }
+    },
+
+    "topic_colors": {
+      "Arrays & Hashing": "#FFE4E8",
+      "Two Pointers": "#E0EAFF",
+      "Sliding Window": "#D1FADF",
+      "Stack & Queue": "#FEF0C7",
+      "Binary Search": "#EBE9FE",
+      "Trees & BST": "#D1E9FF",
+      "Graphs": "#FCE7F6",
+      "Dynamic Programming": "#FEDF89"
+    },
+
+    "rules": "Dark colors must be used as flat solid blocks with sharp boundaries, NEVER as dark full-screen gradients. Keep primary CTA in Sunshine Yellow (#FFD12E) or Electric Coral (#FF5E4D) with crisp 2px ink-black border and hard shadow. Avoid transparent dropdowns or navigation headers."
+  },
+
+  "surface_styling": {
+    "card_style": "bg-white border-2 border-[#121316] rounded-2xl shadow-[4px_4px_0px_#121316] hover:shadow-[6px_6px_0px_#121316] transition-all duration-150",
+    "card_pressed": "active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#121316]",
+    "button_primary": "bg-[#FFD12E] text-[#121316] font-bold px-6 py-3 rounded-xl border-2 border-[#121316] shadow-[3px_3px_0px_#121316] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[5px_5px_0px_#121316] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#121316] transition-all duration-100",
+    "button_secondary": "bg-white text-[#121316] font-bold px-5 py-2.5 rounded-xl border-2 border-[#121316] shadow-[2px_2px_0px_#121316] hover:bg-slate-50 hover:shadow-[4px_4px_0px_#121316] transition-all duration-100",
+    "chip_badge": "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-1.5 border-[#121316] font-mono text-xs font-bold shadow-[1.5px_1.5px_0px_#121316]",
+    "navbar_surface": "sticky top-0 z-50 bg-[#FAF8F5]/90 backdrop-blur-md border-b-2 border-[#121316] px-4 sm:px-8 py-3.5",
+    "input_field": "w-full bg-white border-2 border-[#121316] rounded-xl px-4 py-3 text-[#121316] font-medium shadow-[2px_2px_0px_#121316] focus:outline-none focus:ring-2 focus:ring-[#7A5AF8] focus:border-[#121316]"
+  },
+
+  "layout_and_grids": {
+    "app_shell": "min-h-screen bg-[#FAF8F5] text-[#121316] flex flex-col font-sans",
+    "container_width": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full",
+    "bento_dashboard_grid": "grid grid-cols-1 md:grid-cols-12 gap-6",
+    "onboarding_layout": "max-w-2xl mx-auto my-8 sm:my-12 px-4 w-full",
+    "day_sheet_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
+    "spacing_doctrine": "Use generous padding inside containers (p-6 or p-8) so borders never collide with text content. Maintain gap-6 for cards."
+  },
+
+  "motion_and_interactions": {
+    "engine": "framer-motion (or Tailwind CSS spring transitions)",
+    "micro_interactions": {
+      "button_click": "Scale down to 0.98 on tap, translate shadow to 1px",
+      "card_hover": "Subtle -2px Y-translation with expanded hard shadow",
+      "step_progress": "Smooth width tween with bouncy easeOut curve",
+      "slider_drag": "Live numeric callout bubble with pop animation",
+      "generation_loading": "Playful cycling phrases (e.g., 'Curating Greedy algorithms...', 'Calibrating test cases...', 'Optimizing memory constraints...')"
+    },
+    "accessibility_motion": "Include prefers-reduced-motion fallback by using standard opacity and color transitions."
+  },
+
+  "screens_and_components_spec": {
+    "1_navigation_header": {
+      "description": "Sticky top bar with PrepMate mascot emblem, active mode indicator, streak counter, and user profile avatar.",
+      "elements": [
+        {"name": "Logo", "detail": "PrepMate with small lightning bolt or terminal badge + version tag 'Student Edition'", "test_id": "header-logo"},
+        {"name": "Nav Links", "detail": "Study Sheet, Topic Mastery, Daily Goal, Mock Interview (Badge: Soon)", "test_id": "nav-links-container"},
+        {"name": "Streak Counter", "detail": "Flame icon with '3 Day Streak' chip in Sunshine Yellow (#FFD12E)", "test_id": "header-streak-badge"},
+        {"name": "Auth / Profile Action", "detail": "Avatar chip or Sign In / Sign Up button with hard shadow", "test_id": "header-auth-button"}
+      ]
+    },
+
+    "2_auth_module": {
+      "description": "Dual tab Auth modal/page (Sign In / Sign Up) with lively student illustration or motivational quote pill.",
+      "features": [
+        "One-click demo student account filler button ('Quick Demo Login') for hassle-free evaluation",
+        "Email & Password inputs with playful error tooltips",
+        "University / Graduation year optional field for student personalization",
+        "Decorative sticker tags ('100% Free for Students', 'Placement Ready 2026')"
+      ],
+      "test_ids": {
+        "container": "auth-card",
+        "tab_signin": "auth-tab-signin",
+        "tab_signup": "auth-tab-signup",
+        "input_email": "auth-input-email",
+        "input_password": "auth-input-password",
+        "btn_submit": "auth-submit-btn",
+        "btn_demo": "auth-demo-login-btn"
+      }
+    },
+
+    "3_multi_step_onboarding_wizard": {
+      "description": "Engaging 4-step wizard that collects goals and renders instant preview of interview readiness timeline.",
+      "steps": [
+        {
+          "step_number": 1,
+          "title": "Target Role & Dream Company",
+          "fields": [
+            "Role picker chips: SDE 1 / Junior SWE, SWE Intern, Frontend Engineer, Backend Engineer, Full-Stack",
+            "Company tier selector: FAANG / Big Tech (High bar on DP & Graphs), Fast-growing Tech / Unicorn, Fintech / HFT, High-volume Enterprise / IT Services"
+          ]
+        },
+        {
+          "step_number": 2,
+          "title": "Timeline & Commitment",
+          "fields": [
+            "Interview date picker (or quick pills: 'In 2 weeks', 'In 30 days', 'In 60 days', 'In 90 days')",
+            "Daily study hours interactive dial / selector: 1h (Casual), 2h (Balanced), 3-4h (Intensive Sprint), 5h+ (Beast Mode)"
+          ]
+        },
+        {
+          "step_number": 3,
+          "title": "Topic Strength Calibration",
+          "fields": [
+            "Interactive sliders (1 to 5 stars/bars) for core topics: Arrays & Hashing, Two Pointers, Linked Lists, Trees & BST, Graphs, Dynamic Programming, System Design Basics",
+            "Dynamic feedback tag: 'Needs Foundation' (1-2), 'Solid' (3), 'Interview Ready' (4-5)"
+          ]
+        },
+        {
+          "step_number": 4,
+          "title": "Review & Sheet Generation",
+          "fields": [
+            "Summary card showing total estimated days, problem count breakdown, and difficulty split (e.g. 18 Easy, 28 Medium, 8 Hard)",
+            "Call to action: 'Generate My Custom Prep Plan' with animated AI synthesis simulation"
+          ]
+        }
+      ],
+      "test_ids": {
+        "wizard_container": "onboarding-wizard",
+        "step_indicator": "onboarding-step-indicator",
+        "next_button": "onboarding-next-btn",
+        "back_button": "onboarding-back-btn",
+        "generate_button": "onboarding-generate-sheet-btn",
+        "topic_slider_prefix": "topic-slider-"
+      }
+    },
+
+    "4_day_by_day_dsa_study_sheet_dashboard": {
+      "description": "Main dashboard showing generated plan grouped by Day (Day 1, Day 2, Day 3...) with progress bars, topic badges, and rich problem cards.",
+      "components": [
+        {
+          "name": "Dashboard Header Stats Bar",
+          "elements": [
+            "Days Remaining countdown banner with calendar badge",
+            "Target Role and Company badge with Edit button",
+            "Total Problems Solved vs Target progress meter (e.g., '14/60 Problems Completed')",
+            "Estimated time remaining today (e.g., '2 hrs remaining')"
+          ],
+          "test_id": "dashboard-header-stats"
+        },
+        {
+          "name": "Day Selector / Timeline Filter",
+          "elements": [
+            "Horizontal scrollable Day Chips: 'Day 1 (Arrays & Pointers)', 'Day 2 (Sliding Window)', 'Day 3 (Trees)', etc.",
+            "Filter toggles: All Difficulties, Unsolved Only, Hardest First"
+          ],
+          "test_id": "day-timeline-selector"
+        },
+        {
+          "name": "Problem Card Spec",
+          "elements": [
+            "Card title with problem number and name (e.g., '#217 Contains Duplicate')",
+            "Difficulty Badge (Easy in soft green, Medium in amber yellow, Hard in soft coral)",
+            "Pattern Chip (e.g., 'Two Pointers', 'Prefix Sum', 'Fast & Slow Pointers')",
+            "Estimated Time pill (e.g., '⏱ 25 mins')",
+            "Problem Statement snippet with expandable full preview",
+            "Example box with Input / Output sample and Constraints snippet",
+            "Status checkbox / action button: 'Mark as Solved', 'Launch Code Editor (Mock)', 'View Hint (Tier 1)'"
+          ],
+          "test_id": "problem-card"
+        },
+        {
+          "name": "Validation & AI Reference Badge",
+          "elements": [
+            "Tiny verification stamp on each card: 'Verified with LLM reference solution & 12 test cases passed'",
+            "Tiered hint preview button"
+          ],
+          "test_id": "problem-verified-badge"
+        }
+      ]
+    },
+
+    "5_problem_detail_modal_or_drawer": {
+      "description": "Slide-over drawer or modal when a problem card is clicked, showcasing the full problem breakdown: Problem Statement, Examples, Constraints, Test cases, Hints, and Reference Solution preview.",
+      "test_ids": {
+        "modal_container": "problem-detail-drawer",
+        "tab_problem": "problem-tab-description",
+        "tab_hints": "problem-tab-hints",
+        "tab_testcases": "problem-tab-testcases",
+        "btn_run_tests": "problem-run-tests-btn"
+      }
+    }
+  },
+
+  "image_urls": [
+    {
+      "category": "student_hero",
+      "url": "https://images.unsplash.com/photo-1543269664-02e941c052f7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGNvbGxlZ2UlMjBzdHVkZW50JTIwbGFwdG9wfGVufDB8fHx8MTc5NzIzMTY3OHww&ixlib=rb-4.1.0&q=85",
+      "description": "College student smiling with laptop while studying coding",
+      "placement": "Landing / Onboarding welcome illustration card or Auth sidebar"
+    },
+    {
+      "category": "peer_study_community",
+      "url": "https://images.unsplash.com/photo-1758270705317-3ef6142d306f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwzfHxoYXBweSUyMGNvbGxlZ2UlMjBzdHVkZW50JTIwbGFwdG9wfGVufDB8fHx8MTc5NzIzMTY3OHww&ixlib=rb-4.1.0&q=85",
+      "description": "Diverse group of college students collaborating around a computer screen",
+      "placement": "Study sheet header banner or Mock Interview introduction card"
+    },
+    {
+      "category": "student_focused_coder",
+      "url": "https://images.unsplash.com/photo-1534665482403-a909d0d97c67?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwzfHxzdHVkZW50JTIwc3R1ZHlpbmclMjBsYXB0b3AlMjBjb2Rpbmd8ZW58MHx8fHwxNzk3MjMxNjY1fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Developer coding algorithms on laptop with clean screen",
+      "placement": "Daily challenge spotlight or Code Editor preview widget"
+    },
+    {
+      "category": "company_sponsor_tech",
+      "url": "https://images.unsplash.com/photo-1770012977129-19f856a1f935?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwzfHx0ZWNoJTIwY29tcGFueSUyMGxvZ28lMjBtaW5pbWFsfGVufDB8fHx8MTc5NzIzMTY3NXww&ixlib=rb-4.1.0&q=85",
+      "description": "Minimal high-tech enterprise logo display",
+      "placement": "Company target selection card (Tech tier badges)"
+    }
+  ],
+
+  "instructions_to_main_agent": [
+    "1. Read this entire design_guidelines.json carefully before scaffolding components.",
+    "2. Scope strictly covers: repo setup, auth, multi-step onboarding wizard, and day-by-day sheet generation with rich problem cards.",
+    "3. Use .js and .jsx files for all frontend components (do not use .tsx or TypeScript extensions).",
+    "4. Implement the 'Neo-Brutalist Playful Student' style: Warm sand canvas background (#FAF8F5), solid crisp 2px ink borders (#121316), and offset box-shadows ([4px_4px_0px_#121316]). Never use blurry gradients or generic plain grey cards.",
+    "5. In the onboarding wizard, ensure all 5 parameters are present: Target role, Company type, Interview date, Daily study hours, and Self-rated topic strengths (with interactive sliders).",
+    "6. In the generated sheet, render problems grouped by Day (Day 1, Day 2, Day 3) with full schema: title, pattern, difficulty badge, estimated time, problem statement, example, constraints, test cases, and LLM verification badge.",
+    "7. Provide sample mock problem data spanning at least 3-5 days so the dashboard looks vibrant, realistic, and complete immediately after onboarding.",
+    "8. Ensure all clickable items, inputs, cards, and tab triggers have explicit data-testid attributes matching the test IDs defined in this document.",
+    "9. Never leave transparent backgrounds on sticky headers or modals; use solid #FAF8F5 or #FFFFFF with border-2 border-[#121316]."
+  ],
+
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic, on-distribution outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) only when appropriate, but maintain solid surfaces for text readability.",
+    "You MUST NOT apply universal transition (e.g. 'transition: all'). This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms.",
+    "You MUST NOT center align the app container, i.e. do not add .App { text-align: center; } in the css file. This disrupts the natural human reading flow.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER use AI assistant emoji characters like 🤖🧠💭💡🔮🎯 for icons; use Lucide-react icons instead.",
+    "Every interaction needs micro-animations - hover states, transitions, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, custom chips, selection states, and loading animations separate good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories = main agent will use placeholder text which is FORBIDDEN.",
+    "All interactive elements MUST have data-testid attributes for testing."
+  ]
+}
