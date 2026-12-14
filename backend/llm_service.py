@@ -123,3 +123,45 @@ async def generate_day_problems(profile: dict, day: dict, day_index: int) -> lis
         p["id"] = str(uuid.uuid4())
         cleaned.append(p)
     return cleaned
+
+
+def _extract_json_object(text: str):
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        return None
+    try:
+        return json.loads(text[start:end + 1])
+    except json.JSONDecodeError:
+        return None
+
+
+async def review_code(problem: dict, language: str, code: str, test_summary: str) -> dict | None:
+    system = "You are a friendly, encouraging senior engineer reviewing a student's interview solution. Output strictly valid JSON."
+    prompt = f"""Problem: {problem.get('title')}
+{problem.get('statement')}
+Constraints: {json.dumps(problem.get('constraints', []))}
+Expected pattern: {problem.get('pattern')}
+
+Student's {language} solution:
+```
+{code}
+```
+Test results: {test_summary}
+
+Return ONLY a JSON object with these keys:
+- "time_complexity": Big-O time of the student's code, e.g. "O(n log n)"
+- "space_complexity": Big-O extra space of the student's code
+- "time_explanation": one or two sentences on why
+- "space_explanation": one or two sentences on why
+- "optimal_time": best known time complexity for this problem
+- "is_optimal": true if the student's time complexity matches the optimal one
+- "summary": 1-2 warm sentences on how the solution reads overall
+- "suggestions": array of 1-4 short, concrete improvements (correctness first, then complexity, then readability). Do not write the full solution.
+- "rating": integer 1-5 for interview readiness of this code"""
+    chat = _new_chat(f"review-{uuid.uuid4()}", system)
+    reply = await chat.send_message(UserMessage(text=prompt))
+    data = _extract_json_object(reply)
+    if not isinstance(data, dict) or "time_complexity" not in data:
+        return None
+    data["suggestions"] = [str(s) for s in data.get("suggestions") or []][:4]
+    return data

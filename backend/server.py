@@ -14,7 +14,7 @@ from runner import run_tests
 
 sheet_jobs = sheets.database["sheet_jobs"]
 progress = sheets.database["progress"]
-from llm_service import plan_days, generate_day_problems, BASE_TOPICS
+from llm_service import plan_days, generate_day_problems, review_code, BASE_TOPICS
 from validator import validate_problem
 
 try:  # launched as `backend.server`
@@ -181,7 +181,7 @@ async def get_problem(pid: str, user: dict = Depends(require_user)):
     return {
         "problem": problem,
         "hints": hints[: prog.get("hints_revealed", 0)],
-        "progress": {"attempts": prog.get("attempts", 0), "code": prog.get("code", {}), "language": prog.get("language")},
+        "progress": {"attempts": prog.get("attempts", 0), "code": prog.get("code", {}), "language": prog.get("language"), "last_review": prog.get("last_review")},
     }
 
 
@@ -224,6 +224,63 @@ async def run_problem(pid: str, payload: RunIn, user: dict = Depends(require_use
     await progress.update_one({"user_id": uid, "problem_id": pid}, update, upsert=True)
     result["all_passed"] = all_passed
     return result
+
+
+@api_router.post("/problems/{pid}/review")
+async def review_problem(pid: str, payload: RunIn, user: dict = Depends(require_user)):
+    uid = user["user_id"]
+    p, _ = await _find_problem(uid, pid)
+    tests = await asyncio.to_thread(
+        run_tests, payload.language, payload.code, p.get("function_name") or "",
+        p.get("params") or [], p.get("test_cases") or [],
+    )
+    summary = tests["error"] or f"{tests['passed']} of {tests['total']} test cases passed"
+    review = await review_code(p, payload.language, payload.code, summary)
+    if not review:
+        raise HTTPException(status_code=502, detail="The reviewer couldn't finish. Please try again.")
+    review["tests_passed"], review["tests_total"] = tests["passed"], tests["total"]
+    review["language"] = payload.language
+    await progress.update_one(
+        {"user_id": uid, "problem_id": pid},
+        {"$set": {"last_review": review}, "$inc": {"reviews": 1}},
+        upsert=True,
+    )
+    return {"review": review}
+
+
+SCORE = {"solved": 1.0, "solved_hints": 0.7, "attempted": 0.2, "new": 0.0}
+
+
+@api_router.get("/mastery")
+async def mastery(user: dict = Depends(require_user)):
+    uid = user["user_id"]
+    sheet = await sheets.find_one({"user_id": uid}, {"_id": 0, "days": 1}) or {}
+    profile = await profiles.find_one({"user_id": uid}, {"_id": 0, "topic_strengths": 1}) or {}
+    progs = {d["problem_id"]: d async for d in progress.find({"user_id": uid}, {"_id": 0})}
+    topics = {t: [] for t in BASE_TOPICS}
+    for d in sheet.get("days", []):
+        for p in d.get("problems", []):
+            pr = progs.get(p.get("id"), {})
+            if pr.get("solved"):
+                status = "solved_hints" if pr.get("hints_revealed") else "solved"
+            elif pr.get("attempts"):
+                status = "attempted"
+            else:
+                status = "new"
+            topics.setdefault(d["topic"], []).append({
+                "id": p.get("id"), "title": p.get("title"), "difficulty": p.get("difficulty"),
+                "day": d["day"], "status": status,
+                "attempts": pr.get("attempts", 0), "hints": pr.get("hints_revealed", 0),
+            })
+    strengths = profile.get("topic_strengths") or {}
+    rows = []
+    for topic, cells in topics.items():
+        score = round(100 * sum(SCORE[c["status"]] for c in cells) / len(cells)) if cells else None
+        rows.append({
+            "topic": topic, "self_rating": strengths.get(topic), "mastery": score, "problems": cells,
+            "solved": sum(c["status"].startswith("solved") for c in cells), "total": len(cells),
+        })
+    return {"topics": rows}
 
 
 STALE_JOB = timedelta(minutes=15)

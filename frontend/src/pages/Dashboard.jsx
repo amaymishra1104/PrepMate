@@ -9,6 +9,7 @@ import { makeApi, generateSheetAndWait } from "@/lib/api";
 import Header from "@/components/Header";
 import ProblemCard from "@/components/sheet/ProblemCard";
 import CountdownBanner from "@/components/sheet/CountdownBanner";
+import MasteryHeatmap from "@/components/sheet/MasteryHeatmap";
 
 export default function Dashboard({ profile }) {
   const { getToken } = useAuth();
@@ -163,6 +164,11 @@ export default function Dashboard({ profile }) {
               <p className="text-sm text-ink-muted">No verified problems for this day — try regenerating.</p>
             )}
           </>
+        )}
+        {hasProblems && (
+          <div className="mt-10">
+            <MasteryHeatmap refreshKey={sheet?.generated_at} />
+          </div>
         )}
       </main>
     </div>
