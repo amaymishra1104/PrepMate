@@ -1,5 +1,6 @@
 """Runs solution code (Python or JavaScript) against test cases in a sandboxed, time-limited subprocess."""
 import json
+import os
 import resource
 import subprocess
 import sys
@@ -14,6 +15,33 @@ def emit(o):
     sys.__stdout__.write("__PM_RESULT__" + json.dumps(o, default=str) + "\n")
     sys.__stdout__.flush()
     os._exit(0)
+
+_LIB = tuple(os.path.realpath(p) + os.sep for p in sys.path if p)
+_BLOCKED_EVENTS = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "os.fork",
+    "os.forkpty", "os.spawn", "os.kill", "os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.chmod",
+    "os.chown", "os.symlink", "os.link", "os.truncate", "os.listdir", "os.scandir", "os.chdir",
+    "os.putenv", "os.unsetenv", "shutil.", "ctypes.", "pty.", "mmap.", "sys.setprofile", "sys.settrace",
+    "sys.addaudithook")
+_BLOCKED_MODULES = {"ctypes", "_ctypes", "_posixsubprocess", "subprocess", "socket", "_socket",
+    "multiprocessing", "mmap", "pty", "signal", "_signal", "resource", "fcntl"}
+def _guard(event, args):
+    if event == "open":
+        path, mode, flags = (list(args) + [None, None, None])[:3]
+        if isinstance(path, int):
+            return
+        writes = (mode and any(c in str(mode) for c in "wax+")) or (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT))
+        real = os.path.realpath(os.fsdecode(path))
+        if writes or not real.startswith(_LIB):
+            raise PermissionError("File access is not allowed")
+    elif event == "import" and args and str(args[0]).split(".")[0] in _BLOCKED_MODULES:
+        raise ImportError("Module '%s' is not allowed" % args[0])
+    elif event in ("os.listdir", "os.scandir") and args and isinstance(args[0], (str, bytes)) \
+            and (os.path.realpath(os.fsdecode(args[0])) + os.sep).startswith(_LIB):
+        return
+    elif event.startswith(_BLOCKED_EVENTS):
+        raise PermissionError("'%s' is not allowed" % event)
+sys.addaudithook(_guard)
+
 ns = {}
 try:
     with contextlib.redirect_stdout(io.StringIO()):
@@ -95,21 +123,36 @@ def _matches(actual, expected) -> bool:
     return False
 
 
+NOBODY = 65534
+PY_SANDBOX = os.path.realpath(sys.executable)
+
+
 def _limits(language: str, cpu_seconds: int):
     def apply():
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 20, 1 << 20))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
         if language == "python":
             resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))
+            if os.geteuid() == 0:
+                os.setgroups([])
+                os.setgid(NOBODY)
+                os.setuid(NOBODY)
     return apply
+
+
+def _command(language: str) -> list:
+    if language == "python":
+        return [PY_SANDBOX, "-I", "-S", "-c", HARNESS[language]]
+    return [sys.executable, "-I", "-c", HARNESS[language]]
 
 
 def _execute(language: str, code: str, function_name: str, args: list, timeout: int) -> dict:
     payload = json.dumps({"code": code, "function_name": function_name, "args": args})
     with tempfile.TemporaryDirectory() as tmp:
+        os.chmod(tmp, 0o711)
         try:
             proc = subprocess.run(
-                [sys.executable, "-I", "-c", HARNESS[language]],
+                _command(language),
                 input=payload, capture_output=True, text=True, timeout=timeout,
                 cwd=tmp, env={"PATH": "/usr/bin:/bin", "HOME": tmp},
                 preexec_fn=_limits(language, timeout + 1),
