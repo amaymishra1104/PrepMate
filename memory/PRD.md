@@ -19,8 +19,10 @@ Repo: github.com/amaymishra1104/PrepMate (commit per feature, never commit secre
 ## Implemented
 - Dec 2026 S1: repo setup, Clerk auth, onboarding, LLM sheet generation + validation, background generation
 - Dec 2026 S2: warm theme, code editor + test runner (Py/JS), tiered hints, daily banner, prefilled goals, sandbox hardening
+- Dec 2026 S3: AI code review (POST /api/problems/{id}/review, saved as progress.last_review), topic mastery heatmap (GET /api/mastery; statuses new/attempted/solved/solved_hints via hints_at_solve)
 
 ## Backlog
+- P2: Mobile workspace toolbar labels wrap; collapse empty heatmap topics on mobile; taller review panel
 - P1: Validate target_role/company_type/daily_hours against allowed options
 - P1: Slider track still dark (old style); Cancel link in edit-goals mode; workspace width align with header
 - P2: shadcn Calendar instead of native date input; banner could list today's problem titles; dashboard resumes in-progress generation after refresh
