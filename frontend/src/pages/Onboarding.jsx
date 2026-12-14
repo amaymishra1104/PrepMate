@@ -58,6 +58,7 @@ export default function Onboarding() {
   const [phrase, setPhrase] = useState(0);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(null);
+  const [role, setRole] = useState("");
   const [company, setCompany] = useState("");
   const [interviewDate, setInterviewDate] = useState("");
   const [hours, setHours] = useState(2);
